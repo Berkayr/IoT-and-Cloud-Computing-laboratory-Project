@@ -2,18 +2,20 @@
 
 Task texts copied from the Blackboard "Project" folder of the IoT and Cloud Computing laboratory (14.12.2026). The text of the tasks is unchanged; only the formatting is new. Our notes are at the end, in a separate section.
 
-| Task | Name | Type |
-|------|------|------|
-| #1 | Business context description | Required |
-| #2 | C4 - Architecture Diagram | Required |
-| #3 | MQTT broker service | Required |
-| #4 | IoT Device (or simulator) code | Required |
-| #5 | Data storage | Required |
-| #6 | Webserver with REST API | Required |
-| #7 | Cost Calculator | Required |
-| #8 | Postman/Swagger/Frontend | Required |
-| #9 | Infrastructure as Code | Bonus |
-| #10 | Security | Bonus |
+Group on Blackboard: IoT-and-Cloud-Computing-laboratory-Project
+
+| Task | Name | Type | Due date (UTC+1) |
+|------|------|------|------------------|
+| #1 | Business context description | Required | 15.12.2026, 20:00 |
+| #2 | C4 - Architecture Diagram | Required | 15.12.2026, 20:00 |
+| #3 | MQTT broker service | Required | 20.01.2027, 16:45 |
+| #4 | IoT Device (or simulator) code | Required | 20.01.2027, 16:45 |
+| #5 | Data storage | Required | 20.01.2027, 16:45 |
+| #6 | Webserver with REST API | Required | 20.01.2027, 16:45 |
+| #7 | Cost Calculator | Required | 20.01.2027, 16:45 |
+| #8 | Postman/Swagger/Frontend | Required | 20.01.2027, 16:45 |
+| #9 | Infrastructure as Code | Bonus | 20.01.2027, 16:45 |
+| #10 | Security | Bonus | 20.01.2027, 16:45 |
 
 ---
 
@@ -127,8 +129,8 @@ Some folders in the course repository were renamed, so some links above return "
 There is also an exercise for each bonus point of Task #10: `16-iot-certificates` (device certificates, for mTLS) and `17-jwt-rest-api` (JWT).
 
 ### Not written in the task texts
-- No deadlines and no points per task. From the lecturer's emails (1 and 2 December 2026): Task #1 and #2 on Blackboard by 15.12.2026, and one group member presents the architecture in the lab on 15.12 (5-10 minutes, no PowerPoint, refer to lecture Part 3). The final project review is in the last lab class (laboratory slides).
-- Task #3-#8: no deadline yet.
+- The due dates are in the Blackboard folder (table above), not in the task texts. No points per task are given.
+- From the lecturer's emails (1 and 2 December 2026): one group member presents the architecture in the lab on 15.12 (5-10 minutes, no PowerPoint, refer to lecture Part 3). The final project review is in the last lab class (laboratory slides). The lecturer asks us not to leave the work to the last day.
 - Task #7: it is not said if "1000 devices" means hubs or single sensors. Our business context counts one hub per home with several sensors behind it. We should write our reading of it in the cost calculation (see below).
 
 ### What this means for our project

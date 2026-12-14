@@ -4,7 +4,7 @@ td,th{border:1px solid #d1d5db;padding:6px 8px;text-align:left;vertical-align:to
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.card{border:1px solid #d1d5db;border-radius:8px;padding:14px;text-decoration:none;color:inherit}
 .card:hover{border-color:#0F766E}.card b{color:#0F766E}img{max-width:100%;border:1px solid #e5e7eb;border-radius:6px}</style></head><body><p><a href="./">&larr; AllWell</a></p><h1>AllWell - Business Context</h1>
 <h2>1. In short</h2>
-<p>AllWell is a small startup that helps families look after a person who is often alone at home: an older parent who lives alone, or a child who comes home alone after school. Small motion and door sensors send events to a hub, and the hub sends them to the Microsoft Azure cloud. The cloud learns the normal daily routine of the home and tells the family when the routine breaks, for example "usually home by 15:30, still not home at 16:15" or "no movement in the kitchen this morning". There is no camera and no microphone, so the person keeps their privacy.</p>
+<p>AllWell is our idea for a small startup. It helps families look after someone who is often alone at home: an older parent who lives alone, or a child who comes home alone after school. Small motion and door sensors send events to a hub, and the hub sends them to the Microsoft Azure cloud. The cloud learns the normal daily routine of the home and tells the family when the routine breaks, for example "usually home by 15:30, still not home at 16:15" or "no movement in the kitchen this morning". There is no camera and no microphone, so the person keeps their privacy.</p>
 <h2>2. Business problem</h2>
 <ul>
 <li>Many older people in Poland live alone. Their children often live in another city and call once a day. If the parent falls or feels bad in the morning, nobody may notice until the evening.</li>
@@ -14,15 +14,13 @@ td,th{border:1px solid #d1d5db;padding:6px 8px;text-align:left;vertical-align:to
 <li>Normal smart door sensors (for example Ring or Aqara) send single events like "door opened". The family must still check the phone and guess if this is normal. Nobody tells them when something that should happen did not happen.</li>
 </ul>
 <h2>3. Our idea and why it is different</h2>
-<ul>
-<li><strong>Learns the routine.</strong> In the first two weeks the system only collects data. Then it uses all collected days (up to the last 4 weeks) and knows, for every day of the week, when the person usually gets up, when the child usually comes home, and when the flat is usually quiet.</li>
-<li><strong>Alerts on "something did not happen".</strong> The family gets a message when the usual event is late or missing, not for every door opening.</li>
-<li><strong>Asks the person first.</strong> Before it alerts the family, the hub lights up and beeps, and the person can press the "I'm OK" button. This lowers false alarms and keeps the person in control.</li>
-<li><strong>No camera, no microphone, nothing to wear.</strong> Only "movement yes/no in a room" and "door open/closed".</li>
-<li><strong>Simple rules can be added by hand</strong>, for example "on school days the child must be home by 15:30".</li>
-<li><strong>Data stays in the EU</strong> (Azure region in Europe, GDPR).</li>
-</ul>
-<p>Competitors: camera systems (privacy problem), alarm pendants (must be worn and pressed), single-event smart sensors from Ring or Aqara (no routine, no "missing event" alert). In the UK there are a few similar sensor-based services for older people, which shows there is a market. In Poland there is no simple product like this that also covers children.</p>
+<p>The main idea is that the system learns the routine. In the first two weeks it only collects data. After that it uses all collected days (up to the last 4 weeks) and knows for every day of the week when the person usually gets up, when the child usually comes home and when the flat is usually quiet.</p>
+<p>So we do not send a message for every door opening. The family gets a message when the usual thing is late or did not happen at all. Before that, the hub lights up and beeps and the person can press the "I'm OK" button. We think this will cut a lot of false alarms, and the person still has control.</p>
+<p>Other points:
+- no camera, no microphone and nothing to wear, we only store "movement yes/no in a room" and "door open/closed"
+- the family can also add simple rules by hand, for example "on school days the child must be home by 15:30"
+- data stays in an Azure region in the EU (GDPR)</p>
+<p>Competitors: camera systems (privacy problem), alarm pendants (must be worn and pressed), single-event smart sensors from Ring or Aqara (no routine, no "missing event" alert). In the UK there are a few similar sensor-based services for older people, so there is a market for it. In Poland we did not find a simple product like this, and none that also covers children.</p>
 <h2>4. Business model</h2>
 <ul>
 <li>Starter kit (hub with button and light, 3 motion sensors, 1 door sensor): one-time price of about 349 zl.</li>
@@ -148,7 +146,7 @@ td,th{border:1px solid #d1d5db;padding:6px 8px;text-align:left;vertical-align:to
 <h3>UC5 - Hub loses connection</h3>
 <ul>
 <li>Actor: (time-triggered, inside the system)</li>
-<li>Main flow: every minute the system checks the time of the last heartbeat of every hub. When there was no heartbeat for 15 minutes, The dashboard shows "no connection since 14:05" and the family gets a message. Routine checks are paused, so nobody thinks "no alert = all OK".</li>
+<li>Main flow: every minute the system checks the time of the last heartbeat of every hub. When there was no heartbeat for 15 minutes, the dashboard shows "no connection since 14:05" and the family gets a message. Routine checks are paused, so nobody thinks "no alert = all OK".</li>
 </ul>
 <h3>UC6 - Family member sets a manual rule</h3>
 <ul>
@@ -166,6 +164,14 @@ td,th{border:1px solid #d1d5db;padding:6px 8px;text-align:left;vertical-align:to
 <li>Main flow: the person presses and holds the button (or the family sets "away" mode) before going on a trip. Routine checks stop until they come back. The family sees "paused" or "away".</li>
 <li>Modes: in <strong>normal</strong> mode routine checks and the connection check work. In <strong>away</strong> and <strong>paused</strong> mode routine checks stop, but the connection check still works, so the family still knows if the hub is offline.</li>
 </ul>
+<h3>UC9 - Register a new hub</h3>
+<ul>
+<li>Actor: administrator</li>
+<li>Main flow:
+  1. The administrator creates the home, links the family members, and adds the hub to the home.
+  2. The system creates the device identity in Azure IoT Hub. The credentials are written only to the hub during setup, never shown in the family dashboard.
+  3. The hub connects, and the home starts in learning mode.</li>
+</ul>
 <h3>UC10 - Parent gets an "arrived home" message</h3>
 <ul>
 <li>Actor: family member (parent)</li>
@@ -175,14 +181,6 @@ td,th{border:1px solid #d1d5db;padding:6px 8px;text-align:left;vertical-align:to
 <ul>
 <li>Actor: family member</li>
 <li>Main flow: the family member logs in to the dashboard. The system finds the homes this person is linked to and shows only these homes. Every API call checks that the user is a member of the home in the URL.</li>
-</ul>
-<h3>UC9 - Register a new hub</h3>
-<ul>
-<li>Actor: administrator</li>
-<li>Main flow:
-  1. The administrator creates the home, links the family members, and adds the hub to the home.
-  2. The system creates the device identity in Azure IoT Hub. The credentials are written only to the hub during setup, never shown in the family dashboard.
-  3. The hub connects, and the home starts in learning mode.</li>
 </ul>
 <h2>8. User stories</h2>
 <table>

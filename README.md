@@ -1,4 +1,4 @@
-# SmartNest
+# AllWell
 
 Camera-free routine monitoring for older people living alone and children who are home alone. Sensors learn the daily routine and the family is told when it breaks. IoT and Cloud Computing project.
 

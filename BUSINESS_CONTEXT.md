@@ -1,8 +1,8 @@
-# SmartNest - Business Context
+# AllWell - Business Context
 
 ## 1. In short
 
-SmartNest is a small startup that helps families look after a person who is often alone at home: an older parent who lives alone, or a child who comes home alone after school. Small motion and door sensors send events to a hub, and the hub sends them to the Microsoft Azure cloud. The cloud learns the normal daily routine of the home and tells the family when the routine breaks, for example "usually home by 15:30, still not home at 16:15" or "no movement in the kitchen this morning". There is no camera and no microphone, so the person keeps their privacy.
+AllWell is a small startup that helps families look after a person who is often alone at home: an older parent who lives alone, or a child who comes home alone after school. Small motion and door sensors send events to a hub, and the hub sends them to the Microsoft Azure cloud. The cloud learns the normal daily routine of the home and tells the family when the routine breaks, for example "usually home by 15:30, still not home at 16:15" or "no movement in the kitchen this morning". There is no camera and no microphone, so the person keeps their privacy.
 
 ## 2. Business problem
 
@@ -48,15 +48,15 @@ Stakeholders (people who care about the product):
 | Monitored person (older person or child) | Safety without a camera; for the older person also control over what is shared |
 | Family member (adult child, parent) | To know the person is fine, and to be told quickly when not |
 | Home care company or social care centre (later) | To watch many homes and react only where needed |
-| SmartNest company (owner) | A reliable product with a predictable cloud cost and no data protection problems |
+| AllWell company (owner) | A reliable product with a predictable cloud cost and no data protection problems |
 | Support team | To register hubs and help customers |
 
-Actors (people and systems outside SmartNest that use it):
+Actors (people and systems outside AllWell that use it):
 
 - **Family member** - sets up the home, receives alerts, uses the web dashboard.
 - **Monitored person** - moves around the home and presses the "I'm OK" button on the hub.
-- **Administrator** (SmartNest staff) - registers hubs and manages accounts.
-- **SmartNest hub** - the device in the home. It sends events and receives commands.
+- **Administrator** (AllWell staff) - registers hubs and manages accounts.
+- **AllWell hub** - the device in the home. It sends events and receives commands.
 - **Notification service** (email or push) - delivers alerts to the family.
 
 The cloud parts (Azure IoT Hub, database, backend) are inside our system. They are shown in the C4 diagram (Task #2).
@@ -64,7 +64,7 @@ The cloud parts (Azure IoT Hub, database, backend) are inside our system. They a
 ## 7. Use cases
 
 ### UC1 - Hub sends events
-- Actor: SmartNest hub
+- Actor: AllWell hub
 - Before: the hub is registered in Azure IoT Hub and connected.
 - Main flow:
   1. When a sensor detects movement in a room or the door opens or closes, the hub sends an event at once (MQTT over TLS to Azure IoT Hub). Movement in the same room is sent at most once per minute.
@@ -81,7 +81,7 @@ The cloud parts (Azure IoT Hub, database, backend) are inside our system. They a
 - Other flow: there is less than 2 weeks of data. The home stays in learning mode and only manual rules and urgent alerts work.
 
 ### UC3 - Routine breaks and the person confirms they are OK
-- Actors: SmartNest hub, monitored person
+- Actors: AllWell hub, monitored person
 - Main flow:
   1. The usual event did not happen in its time window (for example no movement by 8:00).
   2. The cloud opens a check with its own ID and sends a command to the hub: light up and beep (`askOk` with the check ID).
@@ -213,7 +213,7 @@ All endpoints need a logged-in user. The API takes the user from the login token
 - BR4: The family is never told "all OK" when there is no recent heartbeat.
 - BR5: Raw events are deleted after 30 days. Only the learned routine and the alert history are kept longer.
 - BR6: An adult monitored person must agree to the monitoring when the home is set up. For a child, the parent agrees.
-- SmartNest is not a medical or emergency service. This is written in the app and in the contract.
+- AllWell is not a medical or emergency service. This is written in the app and in the contract.
 - Load: the system must handle 1,000 hubs for 300 customers (the numbers of the cost calculation task).
 - Availability: 99.5% for the cloud part as a product goal, because missed alerts matter. The student version runs on free or low tiers and does not promise this.
 - Security: MQTT over TLS (port 8883), one identity per hub, HTTPS only, login for family members.

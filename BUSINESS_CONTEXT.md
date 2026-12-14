@@ -27,7 +27,7 @@ Competitors: camera systems (privacy problem), alarm pendants (must be worn and 
 
 - Starter kit (hub with button and light, 3 motion sensors, 1 door sensor): one-time price of about 349 zl.
 - Subscription: about 19 zl per month per home. It covers routine learning, alerts, history and up to 4 family members who receive alerts.
-- Later: a plan for home care companies and social care centres that look after many older people.
+- Customers with several homes (for example a home care company or a social care centre) pay the subscription per home.
 
 ## 5. Business goals
 
@@ -214,18 +214,22 @@ All endpoints need a logged-in user. The API takes the user from the login token
 - BR5: Raw events are deleted after 30 days. Only the learned routine and the alert history are kept longer.
 - BR6: An adult monitored person must agree to the monitoring when the home is set up. For a child, the parent agrees.
 - SmartNest is not a medical or emergency service. This is written in the app and in the contract.
-- Load: the first version must handle 100 homes (one hub each).
+- Load: the system must handle 1,000 hubs for 300 customers (the numbers of the cost calculation task).
 - Availability: 99.5% for the cloud part as a product goal, because missed alerts matter. The student version runs on free or low tiers and does not promise this.
 - Security: MQTT over TLS (port 8883), one identity per hub, HTTPS only, login for family members.
 - Privacy: no camera, no sound, data in an EU Azure region (GDPR), extra care for children's data.
 
 ## 11. Assumptions for the cost calculator (Task #7)
 
-- Per home per day: 288 heartbeats (every 5 minutes) and about 300 movement and door events, so about 588, rounded to 600 messages.
-- 100 homes: about 60,000 messages per day, about 1.8 million per month.
+Task #7 asks for the cost with 1,000 devices and 300 customers.
+
+- We count one hub as one device, because each hub is one device in Azure IoT Hub (the sensors talk only to the hub).
+- 300 customers with 1,000 hubs: most families have one home with one hub, and some customers (a family with several homes, a home care company) have many.
+- Per hub per day: 288 heartbeats (every 5 minutes) and about 300 movement and door events, so about 588, rounded to 600 messages.
+- 1,000 hubs: about 600,000 messages per day, about 18 million per month.
 - One message is about 300 bytes, so it counts as one message in Azure IoT Hub (Azure counts in 4 KB blocks).
-- This fits in one Azure IoT Hub S1 unit (400,000 messages per day). For development the free F1 tier (8,000 messages per day) is enough for one or two simulated homes.
-- About 0.6 GB of new data per month.
+- One Azure IoT Hub S1 unit carries 400,000 messages per day, so we need 2 S1 units (800,000 per day). For development the free F1 tier (8,000 messages per day) is enough for one or two simulated homes.
+- About 5.3 GB of new data per month (1,000 x 600 x 300 bytes x 30 days), less after the 30-day deletion of raw events.
 
 ## 12. Scope
 

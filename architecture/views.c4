@@ -4,9 +4,6 @@ views {
     title '1. System Context: AllWell'
     description 'Who uses AllWell and which outside system it talks to.'
     include *
-    style allwell {
-      color primary
-    }
     autoLayout TopBottom
   }
 

@@ -14,7 +14,7 @@ deployment {
         instanceOf allwell.web
       }
     }
-    site external 'External' {
+    cloud external 'External' {
       instanceOf email
     }
   }

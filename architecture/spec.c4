@@ -1,59 +1,65 @@
 specification {
+  color aw-teal #0F766E
+  color aw-teal-light #14B8A6
+  color aw-home #C2410C
+  color aw-people #334155
+  color aw-external #78716C
+
   element person {
     notation 'Person'
     style {
       shape person
-      color indigo
+      color aw-people
     }
   }
   element system {
     notation 'Software system: AllWell'
     style {
-      color primary
+      color aw-teal
       size large
     }
   }
   element external {
     notation 'External system'
     style {
-      color gray
+      color aw-external
     }
   }
   element device {
     notation 'Device in the home'
     style {
-      color green
+      color aw-home
     }
   }
   element container {
     notation 'Container: Azure service'
     style {
-      color primary
+      color aw-teal
     }
   }
   element database {
     notation 'Container: database'
     style {
       shape storage
-      color primary
+      color aw-teal
     }
   }
   element webapp {
     notation 'Container: web app'
     style {
       shape browser
-      color primary
+      color aw-teal
     }
   }
   element component {
     notation 'Component: module in the backend'
     style {
-      color sky
+      color aw-teal-light
     }
   }
 
   relationship command {
-    color amber
+    color aw-home
     line dashed
   }
 
@@ -64,7 +70,19 @@ specification {
       color gray
     }
   }
-  deploymentNode cloud
-  deploymentNode region
-  deploymentNode site
+  deploymentNode cloud {
+    style {
+      color aw-external
+    }
+  }
+  deploymentNode region {
+    style {
+      color aw-teal
+    }
+  }
+  deploymentNode site {
+    style {
+      color aw-home
+    }
+  }
 }

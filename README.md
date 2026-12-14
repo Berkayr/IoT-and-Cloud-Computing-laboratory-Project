@@ -11,7 +11,9 @@ Camera-free routine monitoring for older people living alone and children who ar
 
 The diagrams are made with [LikeC4](https://likec4.dev) (C4 model as code). The source is in [`architecture/`](architecture/) (`model.c4`, `views.c4`, `deployment.c4`, `spec.c4`).
 
-**Interactive version:** download [`docs/architecture/allwell-architecture.html`](docs/architecture/allwell-architecture.html) and open it in a browser (works offline). Hover over an element to see its description, click a container to go one level down.
+**Online (link only):** https://berkayr.github.io/IoT-and-Cloud-Computing-laboratory-Project/ (business context + interactive diagrams). The site is rebuilt from the `gh-pages` branch.
+
+**Interactive version (offline):** download [`docs/architecture/allwell-architecture.html`](docs/architecture/allwell-architecture.html) and open it in a browser (works offline). Hover over an element to see its description, click a container to go one level down.
 
 To run it from the source:
 

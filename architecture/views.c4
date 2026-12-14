@@ -1,0 +1,53 @@
+views {
+
+  view index {
+    title '1. System Context: AllWell'
+    description 'Who uses AllWell and which outside system it talks to.'
+    include *
+    style allwell {
+      color primary
+    }
+    autoLayout TopBottom
+  }
+
+  view containers of allwell {
+    title '2. Containers: AllWell'
+    description 'All homes share the same containers. Data is separated by homeId (multitenancy).'
+    include *
+    include monitored, family, admin, email
+    include allwell.backend -> allwell.db with {
+      title 'reads and writes, always with homeId'
+      technology 'Cosmos DB SDK'
+    }
+    autoLayout TopBottom
+  }
+
+  view backend of allwell.backend {
+    title '3. Components: Backend'
+    description 'Modules inside the one Function App.'
+    include *
+    include allwell.iothub, allwell.db, allwell.web, email, admin
+    autoLayout TopBottom
+  }
+
+  dynamic view missed-routine {
+    title '4. Scenario: routine breaks'
+    description 'Kasia usually comes home by 15:30. At 15:45 the door has not opened.'
+
+    allwell.backend.checker -> allwell.db 'window 15:00-15:30 ended, no door event'
+    allwell.backend.checker -> allwell.backend.alerts 'routine broken'
+    allwell.backend.alerts -> allwell.iothub 'askOk (checkId)'
+    allwell.iothub -> allwell.hub 'direct method askOk'
+    allwell.hub -> monitored 'LED blinks, buzzer beeps'
+    allwell.backend.alerts -> allwell.db 'no ok-pressed in 10 min: state = alerted'
+    allwell.backend.alerts -> email 'send alert'
+    email -> family 'Kasia is not home yet (usually by 15:30)'
+    family -> allwell.web 'opens dashboard, marks as handled'
+  }
+
+  deployment view production {
+    title '5. Deployment: Azure'
+    description 'IoT Hub runs in norwayeast (only region allowed for it on our student subscription), the rest in swedencentral. Both in the EU.'
+    include prod.**
+  }
+}

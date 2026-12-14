@@ -1,0 +1,21 @@
+deployment {
+  environment prod 'Production' {
+    site homes 'Customer homes' {
+      description 'About 1000 hubs for 300 customers'
+      instanceOf allwell.hub
+    }
+    cloud azure 'Microsoft Azure' {
+      region norway 'norwayeast' {
+        instanceOf allwell.iothub
+      }
+      region sweden 'swedencentral' {
+        instanceOf allwell.backend
+        instanceOf allwell.db
+        instanceOf allwell.web
+      }
+    }
+    site external 'External' {
+      instanceOf email
+    }
+  }
+}

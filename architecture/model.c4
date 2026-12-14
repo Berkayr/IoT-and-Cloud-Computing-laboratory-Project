@@ -1,0 +1,143 @@
+model {
+
+  monitored = person 'Monitored person' {
+    description 'An older person who lives alone, or a child who comes home alone after school. No camera, no microphone, nothing to wear.'
+  }
+  family = person 'Family member' {
+    description 'Adult child or parent. Wants to know if everything is OK at home and gets an alert when the routine breaks.'
+  }
+  admin = person 'Administrator' {
+    description 'AllWell staff. Registers new hubs and links family members to homes.'
+  }
+
+  email = external 'Email service' {
+    technology 'Azure Communication Services'
+    description 'Sends alert emails to the family.'
+    icon azure:azure-communication-services
+  }
+
+  allwell = system 'AllWell' {
+    description 'Learns the daily routine of each home from motion and door sensors and tells the family when something that usually happens did not happen.'
+
+    hub = device 'Home hub' {
+      technology 'Python simulator, later ESP32'
+      description '''
+        One hub per home. Reads motion (PIR) and door sensors and the "I'm OK" button.
+        Sends an event at once, and a heartbeat every 5 minutes.
+        When the cloud asks "are you OK?" it blinks an LED and beeps.
+      '''
+      icon tech:python
+    }
+
+    iothub = container 'MQTT broker' {
+      technology 'Azure IoT Hub (S1)'
+      description '''
+        Each hub has its own identity (SAS key, later X.509 certificate).
+        Receives device messages over MQTT/TLS and sends commands to the hub as direct methods.
+        The cloud takes the home from this identity, never from the message body.
+      '''
+      icon ./icons/iot-hub.svg
+    }
+
+    backend = container 'Backend' {
+      technology 'Azure Functions, Python'
+      description 'One Function App with modules (modular monolith): ingest, routine learning, checks, alerts, REST API and login.'
+      icon azure:function-apps
+
+      ingest = component 'Ingest' {
+        technology 'IoT Hub trigger'
+        description 'Takes every device message, finds the home from the device ID and saves the event.'
+      }
+      learner = component 'Routine learner' {
+        technology 'Timer trigger, every night'
+        description 'Calculates the usual time windows per weekday from the last 4 weeks (median and spread, at least 2 samples).'
+      }
+      checker = component 'Routine checker' {
+        technology 'Timer trigger, every minute'
+        description 'Finds windows that ended without the expected event, and hubs with no heartbeat for 15 minutes.'
+      }
+      alerts = component 'Alerts' {
+        technology 'Python module'
+        description 'Opens a check with a checkId, asks the hub "are you OK?", waits 10 minutes, then alerts the family.'
+      }
+      api = component 'REST API' {
+        technology 'HTTP trigger'
+        description 'Status, timeline, routine, rules, alerts, mode. Every call checks that the user is a member of the home (403 otherwise).'
+      }
+      auth = component 'Auth' {
+        technology 'JWT'
+        description 'Login, tokens and the members table: which user may see which home.'
+      }
+    }
+
+    db = database 'Main database' {
+      technology 'Azure Cosmos DB'
+      description '''
+        Containers: homes, hubs, members, events, routine, rules, alerts.
+        Partition key is homeId, so the data of one home is stored together.
+        Raw events are deleted after 30 days (TTL).
+      '''
+      icon azure:azure-cosmos-db
+    }
+
+    web = webapp 'Web dashboard' {
+      technology 'HTML + JavaScript, static website'
+      description 'Home status, today\'s timeline, open alerts, routine, rules and mode (normal / away / paused).'
+      icon tech:javascript
+    }
+  }
+
+  // people
+  monitored -> allwell.hub 'moves around, opens the door, presses "I\'m OK"'
+  family -> allwell.web 'checks the home, handles alerts' {
+    technology 'HTTPS'
+  }
+  admin -> allwell.backend.api 'registers hubs, links members' {
+    technology 'JSON/HTTPS, Postman'
+  }
+
+  // device <-> cloud
+  allwell.hub -> allwell.iothub 'events, heartbeat, ok-pressed' {
+    technology 'MQTT over TLS, port 8883'
+  }
+  allwell.iothub -[command]-> allwell.hub 'askOk, setMode' {
+    technology 'direct method'
+  }
+  allwell.iothub -> allwell.backend.ingest 'device messages' {
+    technology 'Event Hub-compatible endpoint'
+  }
+  allwell.backend.alerts -[command]-> allwell.iothub 'askOk with checkId' {
+    technology 'IoT Hub service SDK'
+  }
+
+  // inside the backend
+  allwell.backend.ingest -> allwell.db 'saves events, updates lastSeen' {
+    technology 'Cosmos DB SDK'
+  }
+  allwell.backend.learner -> allwell.db 'reads events, writes routine' {
+    technology 'Cosmos DB SDK'
+  }
+  allwell.backend.checker -> allwell.db 'reads routine and lastSeen' {
+    technology 'Cosmos DB SDK'
+  }
+  allwell.backend.checker -> allwell.backend.alerts 'routine broken / hub offline'
+  allwell.backend.ingest -> allwell.backend.alerts 'ok-pressed closes the check'
+  allwell.backend.alerts -> allwell.db 'saves alert state' {
+    technology 'Cosmos DB SDK'
+  }
+  allwell.backend.api -> allwell.backend.auth 'checks token and membership'
+  allwell.backend.api -> allwell.db 'reads and writes, always with homeId' {
+    technology 'Cosmos DB SDK'
+  }
+  allwell.web -> allwell.backend.api 'API calls' {
+    technology 'JSON/HTTPS, JWT'
+  }
+
+  // notifications
+  allwell.backend.alerts -> email 'sends alert' {
+    technology 'HTTPS'
+  }
+  email -> family 'alert email' {
+    technology 'SMTP'
+  }
+}

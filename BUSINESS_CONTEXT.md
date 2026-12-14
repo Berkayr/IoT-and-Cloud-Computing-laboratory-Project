@@ -14,7 +14,7 @@ SmartNest is a small startup that helps families look after a person who is ofte
 
 ## 3. Our idea and why it is different
 
-- **Learns the routine.** In the first two weeks the system only collects data. Then it knows, for every day of the week, when the person usually gets up, when the child usually comes home, and when the flat is usually quiet.
+- **Learns the routine.** In the first two weeks the system only collects data. Then it uses all collected days (up to the last 4 weeks) and knows, for every day of the week, when the person usually gets up, when the child usually comes home, and when the flat is usually quiet.
 - **Alerts on "something did not happen".** The family gets a message when the usual event is late or missing, not for every door opening.
 - **Asks the person first.** Before it alerts the family, the hub lights up and beeps, and the person can press the "I'm OK" button. This lowers false alarms and keeps the person in control.
 - **No camera, no microphone, nothing to wear.** Only "movement yes/no in a room" and "door open/closed".
@@ -34,7 +34,7 @@ Competitors: camera systems (privacy problem), alarm pendants (must be worn and 
 | ID | Goal | How we measure it |
 |----|------|-------------------|
 | BG1 | Tell the family fast when the routine breaks | Alert sent less than 2 minutes after the usual time window ends and nobody pressed "I'm OK" |
-| BG2 | Few false alarms | Less than 1 false alert per home per week after the learning period |
+| BG2 | Few false alarms | Less than 1 false alert per home per week after the learning period (measured in a pilot, not promised for the first version) |
 | BG3 | Never give false reassurance | If the hub sends no data for 15 minutes, the family sees "no connection", never "all OK" |
 | BG4 | Protect privacy | Only motion yes/no and door state are stored; no camera, no sound; raw events deleted after 30 days |
 | BG5 | Keep cloud cost low | Cloud cost per home is a small part of the subscription (see the cost calculator, Task #7) |
@@ -75,8 +75,8 @@ The cloud parts (Azure IoT Hub, database, backend) are inside our system. They a
 ### UC2 - System learns the routine
 - Actor: (time-triggered, inside the system)
 - Main flow:
-  1. Every night the system looks at the events of the last 4 weeks.
-  2. For each day of the week it calculates the usual time windows, for example "first movement 6:40-7:30", "door open and movement in hall 15:10-15:40".
+  1. Every night the system looks at the events of the last 4 weeks (or of all days since the start, if there are fewer).
+  2. For each day of the week that has at least 2 samples it calculates the usual time windows, for example "first movement 6:40-7:30", "door open and movement in hall 15:10-15:40".
   3. The family can see the learned routine in the dashboard and change or turn off a window.
 - Other flow: there is less than 2 weeks of data. The home stays in learning mode and only manual rules and urgent alerts work.
 
@@ -84,9 +84,10 @@ The cloud parts (Azure IoT Hub, database, backend) are inside our system. They a
 - Actors: SmartNest hub, monitored person
 - Main flow:
   1. The usual event did not happen in its time window (for example no movement by 8:00).
-  2. The cloud sends a command to the hub: light up and beep.
+  2. The cloud opens a check with its own ID and sends a command to the hub: light up and beep (`askOk` with the check ID).
   3. The person presses "I'm OK" within 10 minutes.
-  4. The hub sends the answer, the cloud closes the check and the family only sees it in the history.
+  4. The hub sends an `ok-pressed` message with the same check ID. The cloud closes this check (a repeated message does not change it again) and the family only sees it in the history.
+- Other flow: the hub does not answer the command (offline). The check goes straight to UC4, the family is alerted.
 
 ### UC4 - Routine breaks and the family is alerted
 - Actors: family member, notification service
@@ -97,7 +98,7 @@ The cloud parts (Azure IoT Hub, database, backend) are inside our system. They a
 
 ### UC5 - Hub loses connection
 - Actor: (time-triggered, inside the system)
-- Main flow: no heartbeat for 15 minutes. The dashboard shows "no connection since 14:05" and the family gets a message. Routine checks are paused, so nobody thinks "no alert = all OK".
+- Main flow: every minute the system checks the time of the last heartbeat of every hub. When there was no heartbeat for 15 minutes, The dashboard shows "no connection since 14:05" and the family gets a message. Routine checks are paused, so nobody thinks "no alert = all OK".
 
 ### UC6 - Family member sets a manual rule
 - Actor: family member
@@ -109,13 +110,22 @@ The cloud parts (Azure IoT Hub, database, backend) are inside our system. They a
 
 ### UC8 - Monitored person pauses sharing
 - Actor: monitored person (older adult)
-- Main flow: the person presses and holds the button (or the family sets "away" mode) before going on a trip. Routine checks stop until they come back. The family sees "paused".
+- Main flow: the person presses and holds the button (or the family sets "away" mode) before going on a trip. Routine checks stop until they come back. The family sees "paused" or "away".
+- Modes: in **normal** mode routine checks and the connection check work. In **away** and **paused** mode routine checks stop, but the connection check still works, so the family still knows if the hub is offline.
+
+### UC10 - Parent gets an "arrived home" message
+- Actor: family member (parent)
+- Main flow: the parent turns on "tell me when my child arrives" for school days. The first door event followed by movement in the hall after school creates an info message "Arrived home at 15:25". The parent gets it by email and sees it in the dashboard.
+
+### UC11 - Family member logs in
+- Actor: family member
+- Main flow: the family member logs in to the dashboard. The system finds the homes this person is linked to and shows only these homes. Every API call checks that the user is a member of the home in the URL.
 
 ### UC9 - Register a new hub
 - Actor: administrator
 - Main flow:
-  1. The administrator adds the hub to a home and links the family members.
-  2. The system creates the device identity in Azure IoT Hub and gives back its credentials.
+  1. The administrator creates the home, links the family members, and adds the hub to the home.
+  2. The system creates the device identity in Azure IoT Hub. The credentials are written only to the hub during setup, never shown in the family dashboard.
   3. The hub connects, and the home starts in learning mode.
 
 ## 8. User stories
@@ -123,19 +133,25 @@ The cloud parts (Azure IoT Hub, database, backend) are inside our system. They a
 | ID | User story | Priority |
 |----|-----------|----------|
 | US1 | As an adult child, I want to get a message when my mother has not moved in the morning at her usual time, so that I can call her or ask a neighbour to check. | Must |
-| US2 | As a parent, I want to get a message when my child arrives home after school, so that I do not have to call every day. | Must |
+| US2 | As a parent, I want to get a message when my child arrives home after school, so that I do not have to call every day. | Should |
 | US3 | As a parent, I want to get an alert when my child is not home by the usual time, so that I can react quickly. | Must |
 | US4 | As an older person, I want to press one button to say "I'm OK", so that my family is not worried by a false alarm. | Must |
 | US5 | As a family member, I want to see "no connection" when the hub is offline, so that I never think everything is fine when the system is not working. | Must |
 | US6 | As an older person, I want to pause the monitoring when I travel, so that I keep control over my privacy. | Should |
 | US7 | As a parent, I want to set simple rules myself, so that the system works from the first day, before it has learned the routine. | Should |
 | US8 | As a family member, I want to see a simple timeline of the day, so that I know the person is active without calling. | Should |
-| US9 | As a family member, I want to share alerts with my brother or sister, so that someone always reacts. | Could |
+| US9 | As a family member, I want my brother or sister to get the alerts too, so that someone always reacts. (In the first version the administrator links extra family members.) | Could |
 | US10 | As an administrator, I want to register a new hub through the API, so that we can add new customers quickly. | Must |
 | US11 | As the business owner, I want to know the monthly cloud cost per home, so that I can set a subscription price that makes a profit. | Must |
 | US12 | As a developer, I want a Postman collection for the REST API, so that I can test the API quickly. | Must |
+| US13 | As a family member, I want to see only my own family's homes after I log in, so that other people's data stays private. | Must |
 
 ### Acceptance criteria (examples)
+
+US13:
+- Given user A is a member of home-001 but not of home-002,
+- when user A calls `GET /api/homes/home-002/status`,
+- then the API returns 403 and no data.
 
 US3:
 - Given the rule "Monday-Friday, child home by 15:30",
@@ -168,8 +184,9 @@ Example event from the hub to the cloud:
 }
 ```
 
-Other message types: `"type": "heartbeat"` every 5 minutes, `"type": "ok-pressed"` when the button is pressed.
-Commands from the cloud to the hub: `askOk` (light and beep), `setMode` (normal, away, paused).
+Other message types: `"type": "heartbeat"` every 5 minutes, `"type": "ok-pressed"` with the `checkId` when the button is pressed.
+Commands from the cloud to the hub (Azure IoT Hub direct methods): `askOk` with a `checkId` (light and beep), `setMode` (normal, away, paused).
+The cloud does not trust the `homeId` in the message body: it finds the home from the hub's identity in IoT Hub.
 
 Main REST API endpoints:
 
@@ -178,11 +195,15 @@ Main REST API endpoints:
 | GET | `/api/homes/{homeId}/status` | Current state: last movement, door, connection, mode |
 | GET | `/api/homes/{homeId}/timeline?date=` | Timeline of one day |
 | GET | `/api/homes/{homeId}/routine` | Learned time windows |
+| PATCH | `/api/homes/{homeId}/routine/{windowId}` | Change or turn off a time window |
 | POST | `/api/homes/{homeId}/rules` | Add a manual rule |
-| GET | `/api/homes/{homeId}/alerts` | Alerts and their state |
+| GET | `/api/homes/{homeId}/alerts` | Alerts and info messages with their state (open, confirmed OK, alerted, handled) |
 | POST | `/api/alerts/{id}/handled` | Mark an alert as handled |
 | POST | `/api/homes/{homeId}/mode` | Set normal, away or paused mode |
-| POST | `/api/hubs` | Register a new hub |
+| GET | `/api/me/homes` | Homes of the logged-in user |
+| POST | `/api/hubs` | Register a new hub (administrator only) |
+
+All endpoints need a logged-in user. The API takes the user from the login token and checks the membership in the home; it never trusts only the `homeId` in the URL.
 
 ## 10. Business rules and other requirements
 
@@ -194,13 +215,13 @@ Main REST API endpoints:
 - BR6: An adult monitored person must agree to the monitoring when the home is set up. For a child, the parent agrees.
 - SmartNest is not a medical or emergency service. This is written in the app and in the contract.
 - Load: the first version must handle 100 homes (one hub each).
-- Availability: 99.5% for the cloud part, because missed alerts matter.
+- Availability: 99.5% for the cloud part as a product goal, because missed alerts matter. The student version runs on free or low tiers and does not promise this.
 - Security: MQTT over TLS (port 8883), one identity per hub, HTTPS only, login for family members.
 - Privacy: no camera, no sound, data in an EU Azure region (GDPR), extra care for children's data.
 
 ## 11. Assumptions for the cost calculator (Task #7)
 
-- Per home per day: 288 heartbeats (every 5 minutes) and about 300 movement and door events, so about 600 messages.
+- Per home per day: 288 heartbeats (every 5 minutes) and about 300 movement and door events, so about 588, rounded to 600 messages.
 - 100 homes: about 60,000 messages per day, about 1.8 million per month.
 - One message is about 300 bytes, so it counts as one message in Azure IoT Hub (Azure counts in 4 KB blocks).
 - This fits in one Azure IoT Hub S1 unit (400,000 messages per day). For development the free F1 tier (8,000 messages per day) is enough for one or two simulated homes.
@@ -208,6 +229,6 @@ Main REST API endpoints:
 
 ## 12. Scope
 
-In scope: hub simulator (sensors and button), Azure IoT Hub, data storage, routine learning with simple statistics, alerts by email, REST API, Postman collection, simple web dashboard, cost estimate, and as bonus Infrastructure as Code and security.
+In scope: hub simulator (sensors and button), Azure IoT Hub, data storage, routine learning with simple statistics, alerts in the dashboard (email if the Azure email service works on our student subscription), login for family members, REST API, Postman collection, simple web dashboard, cost estimate, and as bonus Infrastructure as Code and security.
 
-Out of scope: real hardware, a mobile app, cameras, fall detection with special sensors, medical data, SMS and phone calls.
+Out of scope: real hardware, a mobile app, cameras, fall detection with special sensors, medical data, SMS and phone calls, invitations sent by users, accounts for care companies.

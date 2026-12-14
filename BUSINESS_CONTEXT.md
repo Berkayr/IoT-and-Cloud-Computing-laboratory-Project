@@ -19,6 +19,7 @@ The main idea is that the system learns the routine. In the first two weeks it o
 So we do not send a message for every door opening. The family gets a message when the usual thing is late or did not happen at all. Before that, the hub lights up and beeps and the person can press the "I'm OK" button. We think this will cut a lot of false alarms, and the person still has control.
 
 Other points:
+
 - no camera, no microphone and nothing to wear, we only store "movement yes/no in a room" and "door open/closed"
 - the family can also add simple rules by hand, for example "on school days the child must be home by 15:30"
 - data stays in an Azure region in the EU (GDPR)
@@ -66,32 +67,39 @@ The cloud parts (Azure IoT Hub, database, backend) are inside our system. They a
 ## 7. Use cases
 
 ### UC1 - Hub sends events
+
 - Actor: AllWell hub
 - Before: the hub is registered in Azure IoT Hub and connected.
 - Main flow:
   1. When a sensor detects movement in a room or the door opens or closes, the hub sends an event at once (MQTT over TLS to Azure IoT Hub). Movement in the same room is sent at most once per minute.
   2. Every 5 minutes the hub sends a heartbeat message, also when nothing happens.
   3. The cloud checks the message and saves it.
+
 - Other flow: the message has a wrong format. It is not saved and the error is logged.
 
 ### UC2 - System learns the routine
+
 - Actor: (time-triggered, inside the system)
 - Main flow:
   1. Every night the system looks at the events of the last 4 weeks (or of all days since the start, if there are fewer).
   2. For each day of the week that has at least 2 samples it calculates the usual time windows, for example "first movement 6:40-7:30", "door open and movement in hall 15:10-15:40".
   3. The family can see the learned routine in the dashboard and change or turn off a window.
+
 - Other flow: there is less than 2 weeks of data. The home stays in learning mode and only manual rules and urgent alerts work.
 
 ### UC3 - Routine breaks and the person confirms they are OK
+
 - Actors: AllWell hub, monitored person
 - Main flow:
   1. The usual event did not happen in its time window (for example no movement by 8:00).
   2. The cloud opens a check with its own ID and sends a command to the hub: light up and beep (`askOk` with the check ID).
   3. The person presses "I'm OK" within 10 minutes.
   4. The hub sends an `ok-pressed` message with the same check ID. The cloud closes this check (a repeated message does not change it again) and the family only sees it in the history.
+
 - Other flow: the hub does not answer the command (offline). The check goes straight to UC4, the family is alerted.
 
 ### UC4 - Routine breaks and the family is alerted
+
 - Actors: family member, notification service
 - Main flow:
   1. Same as UC3 steps 1-2, but nobody presses "I'm OK" within 10 minutes.
@@ -99,23 +107,28 @@ The cloud parts (Azure IoT Hub, database, backend) are inside our system. They a
   3. A family member opens the alert, calls the person, and marks the alert as "handled" with a short note.
 
 ### UC5 - Hub loses connection
+
 - Actor: (time-triggered, inside the system)
 - Main flow: every minute the system checks the time of the last heartbeat of every hub. When there was no heartbeat for 15 minutes, the dashboard shows "no connection since 14:05" and the family gets a message. Routine checks are paused, so nobody thinks "no alert = all OK".
 
 ### UC6 - Family member sets a manual rule
+
 - Actor: family member
 - Main flow: the parent adds the rule "Monday-Friday, child home by 15:30". From now on the system checks this rule even if it has not learned the routine yet.
 
 ### UC7 - Family member sees the day
+
 - Actor: family member
 - Main flow: the family member opens the dashboard and sees a simple timeline of today: "got up 7:05, kitchen 7:20, left the flat 8:10, came back 15:25". Only rooms and times are shown.
 
 ### UC8 - Monitored person pauses sharing
+
 - Actor: monitored person (older adult)
 - Main flow: the person presses and holds the button (or the family sets "away" mode) before going on a trip. Routine checks stop until they come back. The family sees "paused" or "away".
 - Modes: in **normal** mode routine checks and the connection check work. In **away** and **paused** mode routine checks stop, but the connection check still works, so the family still knows if the hub is offline.
 
 ### UC9 - Register a new hub
+
 - Actor: administrator
 - Main flow:
   1. The administrator creates the home, links the family members, and adds the hub to the home.
@@ -123,10 +136,12 @@ The cloud parts (Azure IoT Hub, database, backend) are inside our system. They a
   3. The hub connects, and the home starts in learning mode.
 
 ### UC10 - Parent gets an "arrived home" message
+
 - Actor: family member (parent)
 - Main flow: the parent turns on "tell me when my child arrives" for school days. The first door event followed by movement in the hall after school creates an info message "Arrived home at 15:25". The parent gets it by email and sees it in the dashboard.
 
 ### UC11 - Family member logs in
+
 - Actor: family member
 - Main flow: the family member logs in to the dashboard. The system finds the homes this person is linked to and shows only these homes. Every API call checks that the user is a member of the home in the URL.
 
@@ -151,21 +166,25 @@ The cloud parts (Azure IoT Hub, database, backend) are inside our system. They a
 ### Acceptance criteria (examples)
 
 US13:
+
 - Given user A is a member of home-001 but not of home-002,
 - when user A calls `GET /api/homes/home-002/status`,
 - then the API returns 403 and no data.
 
 US3:
+
 - Given the rule "Monday-Friday, child home by 15:30",
 - when there is no door event and no movement in the hall until 15:30 on a Tuesday,
 - then the hub is asked to beep, and if nobody presses "I'm OK" until 15:40, every parent of the home gets an alert.
 
 US4:
+
 - Given the hub is beeping because of a routine check,
 - when the person presses "I'm OK",
 - then the check is closed and no alert is sent to the family.
 
 US5:
+
 - Given the last heartbeat came at 14:05,
 - when it is 14:20 and no new message came,
 - then the dashboard shows "no connection since 14:05" and routine checks are paused.

@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>AllWell - Business Context</title><style>body{font-family:system-ui,sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#1f2937;line-height:1.55}
+h1{color:#0F766E}h2{color:#0F766E;margin-top:2em}a{color:#0F766E}table{border-collapse:collapse;width:100%;margin:1em 0}
+td,th{border:1px solid #d1d5db;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f0fdfa}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.card{border:1px solid #d1d5db;border-radius:8px;padding:14px;text-decoration:none;color:inherit}
+.card:hover{border-color:#0F766E}.card b{color:#0F766E}img{max-width:100%;border:1px solid #e5e7eb;border-radius:6px}</style></head><body><p><a href="./">&larr; AllWell</a></p><h1>AllWell - Business Context</h1>
+<h2>1. In short</h2>
+<p>AllWell is a small startup that helps families look after a person who is often alone at home: an older parent who lives alone, or a child who comes home alone after school. Small motion and door sensors send events to a hub, and the hub sends them to the Microsoft Azure cloud. The cloud learns the normal daily routine of the home and tells the family when the routine breaks, for example "usually home by 15:30, still not home at 16:15" or "no movement in the kitchen this morning". There is no camera and no microphone, so the person keeps their privacy.</p>
+<h2>2. Business problem</h2>
+<ul>
+<li>Many older people in Poland live alone. Their children often live in another city and call once a day. If the parent falls or feels bad in the morning, nobody may notice until the evening.</li>
+<li>Parents who work leave children aged about 10-14 alone at home after school. They want to know that the child arrived home safely, without calling all the time.</li>
+<li>Cameras solve this but feel like spying. Older people and teenagers often do not accept a camera at home.</li>
+<li>Alarm bracelets and pendants only work if the person wears the device and presses the button. After a fall or in confusion they often do not.</li>
+<li>Normal smart door sensors (for example Ring or Aqara) send single events like "door opened". The family must still check the phone and guess if this is normal. Nobody tells them when something that should happen did not happen.</li>
+</ul>
+<h2>3. Our idea and why it is different</h2>
+<ul>
+<li><strong>Learns the routine.</strong> In the first two weeks the system only collects data. Then it uses all collected days (up to the last 4 weeks) and knows, for every day of the week, when the person usually gets up, when the child usually comes home, and when the flat is usually quiet.</li>
+<li><strong>Alerts on "something did not happen".</strong> The family gets a message when the usual event is late or missing, not for every door opening.</li>
+<li><strong>Asks the person first.</strong> Before it alerts the family, the hub lights up and beeps, and the person can press the "I'm OK" button. This lowers false alarms and keeps the person in control.</li>
+<li><strong>No camera, no microphone, nothing to wear.</strong> Only "movement yes/no in a room" and "door open/closed".</li>
+<li><strong>Simple rules can be added by hand</strong>, for example "on school days the child must be home by 15:30".</li>
+<li><strong>Data stays in the EU</strong> (Azure region in Europe, GDPR).</li>
+</ul>
+<p>Competitors: camera systems (privacy problem), alarm pendants (must be worn and pressed), single-event smart sensors from Ring or Aqara (no routine, no "missing event" alert). In the UK there are a few similar sensor-based services for older people, which shows there is a market. In Poland there is no simple product like this that also covers children.</p>
+<h2>4. Business model</h2>
+<ul>
+<li>Starter kit (hub with button and light, 3 motion sensors, 1 door sensor): one-time price of about 349 zl.</li>
+<li>Subscription: about 19 zl per month per home. It covers routine learning, alerts, history and up to 4 family members who receive alerts.</li>
+<li>Customers with several homes (for example a home care company or a social care centre) pay the subscription per home.</li>
+</ul>
+<h2>5. Business goals</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Goal</th>
+<th>How we measure it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BG1</td>
+<td>Tell the family fast when the routine breaks</td>
+<td>Alert sent less than 2 minutes after the usual time window ends and nobody pressed "I'm OK"</td>
+</tr>
+<tr>
+<td>BG2</td>
+<td>Few false alarms</td>
+<td>Less than 1 false alert per home per week after the learning period (measured in a pilot, not promised for the first version)</td>
+</tr>
+<tr>
+<td>BG3</td>
+<td>Never give false reassurance</td>
+<td>If the hub sends no data for 15 minutes, the family sees "no connection", never "all OK"</td>
+</tr>
+<tr>
+<td>BG4</td>
+<td>Protect privacy</td>
+<td>Only motion yes/no and door state are stored; no camera, no sound; raw events deleted after 30 days</td>
+</tr>
+<tr>
+<td>BG5</td>
+<td>Keep cloud cost low</td>
+<td>Cloud cost per home is a small part of the subscription (see the cost calculator, Task #7)</td>
+</tr>
+</tbody>
+</table>
+<h2>6. Stakeholders and actors</h2>
+<p>Stakeholders (people who care about the product):</p>
+<table>
+<thead>
+<tr>
+<th>Stakeholder</th>
+<th>What they want</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Monitored person (older person or child)</td>
+<td>Safety without a camera; for the older person also control over what is shared</td>
+</tr>
+<tr>
+<td>Family member (adult child, parent)</td>
+<td>To know the person is fine, and to be told quickly when not</td>
+</tr>
+<tr>
+<td>Home care company or social care centre (later)</td>
+<td>To watch many homes and react only where needed</td>
+</tr>
+<tr>
+<td>AllWell company (owner)</td>
+<td>A reliable product with a predictable cloud cost and no data protection problems</td>
+</tr>
+<tr>
+<td>Support team</td>
+<td>To register hubs and help customers</td>
+</tr>
+</tbody>
+</table>
+<p>Actors (people and systems outside AllWell that use it):</p>
+<ul>
+<li><strong>Family member</strong> - sets up the home, receives alerts, uses the web dashboard.</li>
+<li><strong>Monitored person</strong> - moves around the home and presses the "I'm OK" button on the hub.</li>
+<li><strong>Administrator</strong> (AllWell staff) - registers hubs and manages accounts.</li>
+<li><strong>AllWell hub</strong> - the device in the home. It sends events and receives commands.</li>
+<li><strong>Notification service</strong> (email or push) - delivers alerts to the family.</li>
+</ul>
+<p>The cloud parts (Azure IoT Hub, database, backend) are inside our system. They are shown in the C4 diagram (Task #2).</p>
+<h2>7. Use cases</h2>
+<h3>UC1 - Hub sends events</h3>
+<ul>
+<li>Actor: AllWell hub</li>
+<li>Before: the hub is registered in Azure IoT Hub and connected.</li>
+<li>Main flow:
+  1. When a sensor detects movement in a room or the door opens or closes, the hub sends an event at once (MQTT over TLS to Azure IoT Hub). Movement in the same room is sent at most once per minute.
+  2. Every 5 minutes the hub sends a heartbeat message, also when nothing happens.
+  3. The cloud checks the message and saves it.</li>
+<li>Other flow: the message has a wrong format. It is not saved and the error is logged.</li>
+</ul>
+<h3>UC2 - System learns the routine</h3>
+<ul>
+<li>Actor: (time-triggered, inside the system)</li>
+<li>Main flow:
+  1. Every night the system looks at the events of the last 4 weeks (or of all days since the start, if there are fewer).
+  2. For each day of the week that has at least 2 samples it calculates the usual time windows, for example "first movement 6:40-7:30", "door open and movement in hall 15:10-15:40".
+  3. The family can see the learned routine in the dashboard and change or turn off a window.</li>
+<li>Other flow: there is less than 2 weeks of data. The home stays in learning mode and only manual rules and urgent alerts work.</li>
+</ul>
+<h3>UC3 - Routine breaks and the person confirms they are OK</h3>
+<ul>
+<li>Actors: AllWell hub, monitored person</li>
+<li>Main flow:
+  1. The usual event did not happen in its time window (for example no movement by 8:00).
+  2. The cloud opens a check with its own ID and sends a command to the hub: light up and beep (<code>askOk</code> with the check ID).
+  3. The person presses "I'm OK" within 10 minutes.
+  4. The hub sends an <code>ok-pressed</code> message with the same check ID. The cloud closes this check (a repeated message does not change it again) and the family only sees it in the history.</li>
+<li>Other flow: the hub does not answer the command (offline). The check goes straight to UC4, the family is alerted.</li>
+</ul>
+<h3>UC4 - Routine breaks and the family is alerted</h3>
+<ul>
+<li>Actors: family member, notification service</li>
+<li>Main flow:
+  1. Same as UC3 steps 1-2, but nobody presses "I'm OK" within 10 minutes.
+  2. The cloud creates an alert and sends it to all family members of the home.
+  3. A family member opens the alert, calls the person, and marks the alert as "handled" with a short note.</li>
+</ul>
+<h3>UC5 - Hub loses connection</h3>
+<ul>
+<li>Actor: (time-triggered, inside the system)</li>
+<li>Main flow: every minute the system checks the time of the last heartbeat of every hub. When there was no heartbeat for 15 minutes, The dashboard shows "no connection since 14:05" and the family gets a message. Routine checks are paused, so nobody thinks "no alert = all OK".</li>
+</ul>
+<h3>UC6 - Family member sets a manual rule</h3>
+<ul>
+<li>Actor: family member</li>
+<li>Main flow: the parent adds the rule "Monday-Friday, child home by 15:30". From now on the system checks this rule even if it has not learned the routine yet.</li>
+</ul>
+<h3>UC7 - Family member sees the day</h3>
+<ul>
+<li>Actor: family member</li>
+<li>Main flow: the family member opens the dashboard and sees a simple timeline of today: "got up 7:05, kitchen 7:20, left the flat 8:10, came back 15:25". Only rooms and times are shown.</li>
+</ul>
+<h3>UC8 - Monitored person pauses sharing</h3>
+<ul>
+<li>Actor: monitored person (older adult)</li>
+<li>Main flow: the person presses and holds the button (or the family sets "away" mode) before going on a trip. Routine checks stop until they come back. The family sees "paused" or "away".</li>
+<li>Modes: in <strong>normal</strong> mode routine checks and the connection check work. In <strong>away</strong> and <strong>paused</strong> mode routine checks stop, but the connection check still works, so the family still knows if the hub is offline.</li>
+</ul>
+<h3>UC10 - Parent gets an "arrived home" message</h3>
+<ul>
+<li>Actor: family member (parent)</li>
+<li>Main flow: the parent turns on "tell me when my child arrives" for school days. The first door event followed by movement in the hall after school creates an info message "Arrived home at 15:25". The parent gets it by email and sees it in the dashboard.</li>
+</ul>
+<h3>UC11 - Family member logs in</h3>
+<ul>
+<li>Actor: family member</li>
+<li>Main flow: the family member logs in to the dashboard. The system finds the homes this person is linked to and shows only these homes. Every API call checks that the user is a member of the home in the URL.</li>
+</ul>
+<h3>UC9 - Register a new hub</h3>
+<ul>
+<li>Actor: administrator</li>
+<li>Main flow:
+  1. The administrator creates the home, links the family members, and adds the hub to the home.
+  2. The system creates the device identity in Azure IoT Hub. The credentials are written only to the hub during setup, never shown in the family dashboard.
+  3. The hub connects, and the home starts in learning mode.</li>
+</ul>
+<h2>8. User stories</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>User story</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US1</td>
+<td>As an adult child, I want to get a message when my mother has not moved in the morning at her usual time, so that I can call her or ask a neighbour to check.</td>
+<td>Must</td>
+</tr>
+<tr>
+<td>US2</td>
+<td>As a parent, I want to get a message when my child arrives home after school, so that I do not have to call every day.</td>
+<td>Should</td>
+</tr>
+<tr>
+<td>US3</td>
+<td>As a parent, I want to get an alert when my child is not home by the usual time, so that I can react quickly.</td>
+<td>Must</td>
+</tr>
+<tr>
+<td>US4</td>
+<td>As an older person, I want to press one button to say "I'm OK", so that my family is not worried by a false alarm.</td>
+<td>Must</td>
+</tr>
+<tr>
+<td>US5</td>
+<td>As a family member, I want to see "no connection" when the hub is offline, so that I never think everything is fine when the system is not working.</td>
+<td>Must</td>
+</tr>
+<tr>
+<td>US6</td>
+<td>As an older person, I want to pause the monitoring when I travel, so that I keep control over my privacy.</td>
+<td>Should</td>
+</tr>
+<tr>
+<td>US7</td>
+<td>As a parent, I want to set simple rules myself, so that the system works from the first day, before it has learned the routine.</td>
+<td>Should</td>
+</tr>
+<tr>
+<td>US8</td>
+<td>As a family member, I want to see a simple timeline of the day, so that I know the person is active without calling.</td>
+<td>Should</td>
+</tr>
+<tr>
+<td>US9</td>
+<td>As a family member, I want my brother or sister to get the alerts too, so that someone always reacts. (In the first version the administrator links extra family members.)</td>
+<td>Could</td>
+</tr>
+<tr>
+<td>US10</td>
+<td>As an administrator, I want to register a new hub through the API, so that we can add new customers quickly.</td>
+<td>Must</td>
+</tr>
+<tr>
+<td>US11</td>
+<td>As the business owner, I want to know the monthly cloud cost per home, so that I can set a subscription price that makes a profit.</td>
+<td>Must</td>
+</tr>
+<tr>
+<td>US12</td>
+<td>As a developer, I want a Postman collection for the REST API, so that I can test the API quickly.</td>
+<td>Must</td>
+</tr>
+<tr>
+<td>US13</td>
+<td>As a family member, I want to see only my own family's homes after I log in, so that other people's data stays private.</td>
+<td>Must</td>
+</tr>
+</tbody>
+</table>
+<h3>Acceptance criteria (examples)</h3>
+<p>US13:
+- Given user A is a member of home-001 but not of home-002,
+- when user A calls <code>GET /api/homes/home-002/status</code>,
+- then the API returns 403 and no data.</p>
+<p>US3:
+- Given the rule "Monday-Friday, child home by 15:30",
+- when there is no door event and no movement in the hall until 15:30 on a Tuesday,
+- then the hub is asked to beep, and if nobody presses "I'm OK" until 15:40, every parent of the home gets an alert.</p>
+<p>US4:
+- Given the hub is beeping because of a routine check,
+- when the person presses "I'm OK",
+- then the check is closed and no alert is sent to the family.</p>
+<p>US5:
+- Given the last heartbeat came at 14:05,
+- when it is 14:20 and no new message came,
+- then the dashboard shows "no connection since 14:05" and routine checks are paused.</p>
+<h2>9. Data and interfaces (summary)</h2>
+<p>Example event from the hub to the cloud:</p>
+<p><code>json
+{
+  "homeId": "home-001",
+  "hubId": "hub-001",
+  "type": "event",
+  "sensor": "door-front",
+  "kind": "door",
+  "value": "opened",
+  "timestamp": "2026-12-14T15:24:10Z"
+}</code></p>
+<p>Other message types: <code>"type": "heartbeat"</code> every 5 minutes, <code>"type": "ok-pressed"</code> with the <code>checkId</code> when the button is pressed.
+Commands from the cloud to the hub (Azure IoT Hub direct methods): <code>askOk</code> with a <code>checkId</code> (light and beep), <code>setMode</code> (normal, away, paused).
+The cloud does not trust the <code>homeId</code> in the message body: it finds the home from the hub's identity in IoT Hub.</p>
+<p>Main REST API endpoints:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/homes/{homeId}/status</code></td>
+<td>Current state: last movement, door, connection, mode</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/homes/{homeId}/timeline?date=</code></td>
+<td>Timeline of one day</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/homes/{homeId}/routine</code></td>
+<td>Learned time windows</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/homes/{homeId}/routine/{windowId}</code></td>
+<td>Change or turn off a time window</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/homes/{homeId}/rules</code></td>
+<td>Add a manual rule</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/homes/{homeId}/alerts</code></td>
+<td>Alerts and info messages with their state (open, confirmed OK, alerted, handled)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/alerts/{id}/handled</code></td>
+<td>Mark an alert as handled</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/homes/{homeId}/mode</code></td>
+<td>Set normal, away or paused mode</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/me/homes</code></td>
+<td>Homes of the logged-in user</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/hubs</code></td>
+<td>Register a new hub (administrator only)</td>
+</tr>
+</tbody>
+</table>
+<p>All endpoints need a logged-in user. The API takes the user from the login token and checks the membership in the home; it never trusts only the <code>homeId</code> in the URL.</p>
+<h2>10. Business rules and other requirements</h2>
+<ul>
+<li>BR1: Every message has a home ID, hub ID, type and timestamp. Other messages are rejected.</li>
+<li>BR2: Only hubs registered in Azure IoT Hub can send data.</li>
+<li>BR3: Only family members linked to a home can see its data and change its rules.</li>
+<li>BR4: The family is never told "all OK" when there is no recent heartbeat.</li>
+<li>BR5: Raw events are deleted after 30 days. Only the learned routine and the alert history are kept longer.</li>
+<li>BR6: An adult monitored person must agree to the monitoring when the home is set up. For a child, the parent agrees.</li>
+<li>AllWell is not a medical or emergency service. This is written in the app and in the contract.</li>
+<li>Load: the system must handle 1,000 hubs for 300 customers (the numbers of the cost calculation task).</li>
+<li>Availability: 99.5% for the cloud part as a product goal, because missed alerts matter. The student version runs on free or low tiers and does not promise this.</li>
+<li>Security: MQTT over TLS (port 8883), one identity per hub, HTTPS only, login for family members.</li>
+<li>Privacy: no camera, no sound, data in an EU Azure region (GDPR), extra care for children's data.</li>
+</ul>
+<h2>11. Assumptions for the cost calculator (Task #7)</h2>
+<p>Task #7 asks for the cost with 1,000 devices and 300 customers.</p>
+<ul>
+<li>We count one hub as one device, because each hub is one device in Azure IoT Hub (the sensors talk only to the hub).</li>
+<li>300 customers with 1,000 hubs: most families have one home with one hub, and some customers (a family with several homes, a home care company) have many.</li>
+<li>Per hub per day: 288 heartbeats (every 5 minutes) and about 300 movement and door events, so about 588, rounded to 600 messages.</li>
+<li>1,000 hubs: about 600,000 messages per day, about 18 million per month.</li>
+<li>One message is about 300 bytes, so it counts as one message in Azure IoT Hub (Azure counts in 4 KB blocks).</li>
+<li>One Azure IoT Hub S1 unit carries 400,000 messages per day, so we need 2 S1 units (800,000 per day). For development the free F1 tier (8,000 messages per day) is enough for one or two simulated homes.</li>
+<li>About 5.3 GB of new data per month (1,000 x 600 x 300 bytes x 30 days), less after the 30-day deletion of raw events.</li>
+</ul>
+<h2>12. Scope</h2>
+<p>In scope: hub simulator (sensors and button), Azure IoT Hub, data storage, routine learning with simple statistics, alerts in the dashboard (email if the Azure email service works on our student subscription), login for family members, REST API, Postman collection, simple web dashboard, cost estimate, and as bonus Infrastructure as Code and security.</p>
+<p>Out of scope: real hardware, a mobile app, cameras, fall detection with special sensors, medical data, SMS and phone calls, invitations sent by users, accounts for care companies.</p></body></html>

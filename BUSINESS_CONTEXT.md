@@ -2,7 +2,7 @@
 
 ## 1. In short
 
-AllWell is a small startup that helps families look after a person who is often alone at home: an older parent who lives alone, or a child who comes home alone after school. Small motion and door sensors send events to a hub, and the hub sends them to the Microsoft Azure cloud. The cloud learns the normal daily routine of the home and tells the family when the routine breaks, for example "usually home by 15:30, still not home at 16:15" or "no movement in the kitchen this morning". There is no camera and no microphone, so the person keeps their privacy.
+AllWell is our idea for a small startup. It helps families look after someone who is often alone at home: an older parent who lives alone, or a child who comes home alone after school. Small motion and door sensors send events to a hub, and the hub sends them to the Microsoft Azure cloud. The cloud learns the normal daily routine of the home and tells the family when the routine breaks, for example "usually home by 15:30, still not home at 16:15" or "no movement in the kitchen this morning". There is no camera and no microphone, so the person keeps their privacy.
 
 ## 2. Business problem
 
@@ -14,14 +14,16 @@ AllWell is a small startup that helps families look after a person who is often 
 
 ## 3. Our idea and why it is different
 
-- **Learns the routine.** In the first two weeks the system only collects data. Then it uses all collected days (up to the last 4 weeks) and knows, for every day of the week, when the person usually gets up, when the child usually comes home, and when the flat is usually quiet.
-- **Alerts on "something did not happen".** The family gets a message when the usual event is late or missing, not for every door opening.
-- **Asks the person first.** Before it alerts the family, the hub lights up and beeps, and the person can press the "I'm OK" button. This lowers false alarms and keeps the person in control.
-- **No camera, no microphone, nothing to wear.** Only "movement yes/no in a room" and "door open/closed".
-- **Simple rules can be added by hand**, for example "on school days the child must be home by 15:30".
-- **Data stays in the EU** (Azure region in Europe, GDPR).
+The main idea is that the system learns the routine. In the first two weeks it only collects data. After that it uses all collected days (up to the last 4 weeks) and knows for every day of the week when the person usually gets up, when the child usually comes home and when the flat is usually quiet.
 
-Competitors: camera systems (privacy problem), alarm pendants (must be worn and pressed), single-event smart sensors from Ring or Aqara (no routine, no "missing event" alert). In the UK there are a few similar sensor-based services for older people, which shows there is a market. In Poland there is no simple product like this that also covers children.
+So we do not send a message for every door opening. The family gets a message when the usual thing is late or did not happen at all. Before that, the hub lights up and beeps and the person can press the "I'm OK" button. We think this will cut a lot of false alarms, and the person still has control.
+
+Other points:
+- no camera, no microphone and nothing to wear, we only store "movement yes/no in a room" and "door open/closed"
+- the family can also add simple rules by hand, for example "on school days the child must be home by 15:30"
+- data stays in an Azure region in the EU (GDPR)
+
+Competitors: camera systems (privacy problem), alarm pendants (must be worn and pressed), single-event smart sensors from Ring or Aqara (no routine, no "missing event" alert). In the UK there are a few similar sensor-based services for older people, so there is a market for it. In Poland we did not find a simple product like this, and none that also covers children.
 
 ## 4. Business model
 
@@ -98,7 +100,7 @@ The cloud parts (Azure IoT Hub, database, backend) are inside our system. They a
 
 ### UC5 - Hub loses connection
 - Actor: (time-triggered, inside the system)
-- Main flow: every minute the system checks the time of the last heartbeat of every hub. When there was no heartbeat for 15 minutes, The dashboard shows "no connection since 14:05" and the family gets a message. Routine checks are paused, so nobody thinks "no alert = all OK".
+- Main flow: every minute the system checks the time of the last heartbeat of every hub. When there was no heartbeat for 15 minutes, the dashboard shows "no connection since 14:05" and the family gets a message. Routine checks are paused, so nobody thinks "no alert = all OK".
 
 ### UC6 - Family member sets a manual rule
 - Actor: family member
@@ -113,6 +115,13 @@ The cloud parts (Azure IoT Hub, database, backend) are inside our system. They a
 - Main flow: the person presses and holds the button (or the family sets "away" mode) before going on a trip. Routine checks stop until they come back. The family sees "paused" or "away".
 - Modes: in **normal** mode routine checks and the connection check work. In **away** and **paused** mode routine checks stop, but the connection check still works, so the family still knows if the hub is offline.
 
+### UC9 - Register a new hub
+- Actor: administrator
+- Main flow:
+  1. The administrator creates the home, links the family members, and adds the hub to the home.
+  2. The system creates the device identity in Azure IoT Hub. The credentials are written only to the hub during setup, never shown in the family dashboard.
+  3. The hub connects, and the home starts in learning mode.
+
 ### UC10 - Parent gets an "arrived home" message
 - Actor: family member (parent)
 - Main flow: the parent turns on "tell me when my child arrives" for school days. The first door event followed by movement in the hall after school creates an info message "Arrived home at 15:25". The parent gets it by email and sees it in the dashboard.
@@ -120,13 +129,6 @@ The cloud parts (Azure IoT Hub, database, backend) are inside our system. They a
 ### UC11 - Family member logs in
 - Actor: family member
 - Main flow: the family member logs in to the dashboard. The system finds the homes this person is linked to and shows only these homes. Every API call checks that the user is a member of the home in the URL.
-
-### UC9 - Register a new hub
-- Actor: administrator
-- Main flow:
-  1. The administrator creates the home, links the family members, and adds the hub to the home.
-  2. The system creates the device identity in Azure IoT Hub. The credentials are written only to the hub during setup, never shown in the family dashboard.
-  3. The hub connects, and the home starts in learning mode.
 
 ## 8. User stories
 

@@ -1,6 +1,8 @@
 # AllWell
 
-Camera-free routine monitoring for older people living alone and children who are home alone. Sensors learn the daily routine and the family is told when it breaks. IoT and Cloud Computing project.
+Our group project for an IoT and Cloud Computing lab (2026/27).
+
+AllWell watches the daily routine of someone who is alone at home (an older parent, or a kid after school) with simple motion and door sensors, no camera. If something that normally happens does not happen, the family gets a message.
 
 ## Documents
 - [Business context](BUSINESS_CONTEXT.md) - Task #1: problem, idea, use cases, user stories
@@ -9,13 +11,11 @@ Camera-free routine monitoring for older people living alone and children who ar
 
 ## Architecture (Task #2)
 
-The diagrams are made with [LikeC4](https://likec4.dev) (C4 model as code). The source is in [`architecture/`](architecture/) (`model.c4`, `views.c4`, `deployment.c4`, `spec.c4`).
+We wrote the diagrams as code with [LikeC4](https://likec4.dev), so when we change something we change it once and all views update. Source: [`architecture/`](architecture/).
 
-**Online (link only):** https://berkayr.github.io/IoT-and-Cloud-Computing-laboratory-Project/ (business context + interactive diagrams). The site is rebuilt from the `gh-pages` branch.
+Interactive version: https://berkayr.github.io/IoT-and-Cloud-Computing-laboratory-Project/architecture/ (hover over a box to see more, click the backend to see its modules). The same file is in [`docs/architecture/allwell-architecture.html`](docs/architecture/allwell-architecture.html) if you want to open it offline.
 
-**Interactive version (offline):** download [`docs/architecture/allwell-architecture.html`](docs/architecture/allwell-architecture.html) and open it in a browser (works offline). Hover over an element to see its description, click a container to go one level down.
-
-To run it from the source:
+To run it locally:
 
 ```
 cd architecture

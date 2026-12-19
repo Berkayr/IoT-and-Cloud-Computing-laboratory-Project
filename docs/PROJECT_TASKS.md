@@ -114,9 +114,9 @@ Please make your solution secure using industry-standard technologies:
 ## Our notes (not part of the task text)
 
 ### Links that moved
-Some folders in the course repository were renamed, so some links above return "404 Not Found" (checked 14.12.2026). The current folders:
+Some folders in the course repository were renamed, so some folder names above are out of date (checked 14.12.2026). The current folders:
 
-| Link in the task | Current folder |
+| Folder in the task | Current folder |
 |------------------|----------------|
 | `6-paas-iot-hub` (Task #3, #4) | `6-paas-iot-mqtt` (the simulator `simple_mqtt_device_simulator.py` is there) |
 | `8-storage-blob` (Task #5) | `8-storage-static-website` |
